@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Big Top Bounce</title>
+  <meta name="description" content="A fresh take on the classic circus arcade game. Ride the lion, walk the wire, roll the ball." />
+  <meta name="theme-color" content="#1a0b2e" />
+
+  <!-- Installable app (PWA) -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Big Top" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="game" aria-label="Big Top Bounce game"></canvas>
+
+  <!-- In-game buttons -->
+  <button id="btn-pause" class="icon-btn hidden" aria-label="Pause">❚❚</button>
+  <div id="touch" class="hidden" aria-hidden="true">
+    <div class="pad">
+      <button id="t-left" class="tbtn">◀</button>
+      <button id="t-right" class="tbtn">▶</button>
+    </div>
+    <button id="t-jump" class="tbtn jump">JUMP</button>
+  </div>
+
+  <!-- Main menu -->
+  <section id="scr-menu" class="screen">
+    <div class="menu-wrap">
+      <h1 class="logo" aria-label="Big Top Bounce">
+        <span class="l1">BIG TOP</span>
+        <span class="l2">BOUNCE</span>
+      </h1>
+      <p class="tag">A brand-new spin on the classic circus arcade</p>
+      <div class="menu-buttons">
+        <button class="btn primary big" id="btn-play">▶ Play <small id="play-sub"></small></button>
+        <div class="row">
+          <button class="btn" id="btn-levels">🎪 Levels</button>
+          <button class="btn" id="btn-shop">🛍️ Shop</button>
+        </div>
+        <div class="row">
+          <button class="btn" id="btn-settings">⚙️ Settings</button>
+          <button class="btn gold hidden" id="btn-install">⬇ Install</button>
+        </div>
+      </div>
+      <div class="menu-foot">
+        <span class="pill"><i class="coin"></i><b class="coins-label">0</b></span>
+        <span class="pill">🏆 <b id="best-label">0</b></span>
+      </div>
+      <p class="hint keys">Keyboard: ← → speed · Space / ↑ jump · P pause</p>
+      <p class="hint touchhint">Tap JUMP (or anywhere) to jump · hold for higher</p>
+    </div>
+  </section>
+
+  <!-- Level select -->
+  <section id="scr-levels" class="screen hidden">
+    <div class="panel">
+      <header class="bar"><button class="btn small back">← Back</button><h2>Choose a show</h2><span class="pill"><i class="coin"></i><b class="coins-label">0</b></span></header>
+      <div id="level-grid" class="level-grid"></div>
+    </div>
+  </section>
+
+  <!-- Shop -->
+  <section id="scr-shop" class="screen hidden">
+    <div class="panel">
+      <header class="bar"><button class="btn small back">← Back</button><h2>Circus Shop</h2><span class="pill"><i class="coin"></i><b class="coins-label">0</b></span></header>
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="outfits">Outfits</button>
+        <button class="tab" data-tab="upgrades">Upgrades</button>
+        <button class="tab" data-tab="coins">Coin packs</button>
+      </nav>
+      <div id="shop-list" class="shop-list"></div>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="scr-settings" class="screen hidden">
+    <div class="panel narrow">
+      <header class="bar"><button class="btn small back">← Back</button><h2>Settings</h2><span></span></header>
+      <div class="settings">
+        <label class="toggle"><span>🎵 Music</span><input type="checkbox" id="set-music" /><i></i></label>
+        <label class="toggle"><span>🔊 Sound effects</span><input type="checkbox" id="set-sfx" /><i></i></label>
+        <label class="toggle"><span>📳 Vibration</span><input type="checkbox" id="set-vibrate" /><i></i></label>
+        <button class="btn danger" id="btn-reset">Reset progress</button>
+        <p class="credits">Big Top Bounce · original art &amp; music made with code.<br />Inspired by the classic circus arcade games of the 80s.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pause -->
+  <section id="scr-pause" class="screen dim hidden">
+    <div class="card">
+      <h2>Paused</h2>
+      <button class="btn primary big" id="btn-resume">▶ Resume</button>
+      <button class="btn" id="btn-restart">↻ Restart level</button>
+      <button class="btn" id="btn-quit">⌂ Main menu</button>
+      <div class="mini-toggles">
+        <label class="toggle small"><span>Music</span><input type="checkbox" id="p-music" /><i></i></label>
+        <label class="toggle small"><span>Sound</span><input type="checkbox" id="p-sfx" /><i></i></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Level complete / game over -->
+  <section id="scr-result" class="screen dim hidden">
+    <div class="card result">
+      <h2 id="res-title">Bravo!</h2>
+      <div id="res-stars" class="stars"><span>★</span><span>★</span><span>★</span></div>
+      <dl class="stats">
+        <div><dt>Score</dt><dd id="res-score">0</dd></div>
+        <div><dt>Coins</dt><dd id="res-coins">0</dd></div>
+        <div><dt>Best combo</dt><dd id="res-combo">0</dd></div>
+      </dl>
+      <p id="res-note" class="note"></p>
+      <button class="btn primary big" id="btn-next">Next show ▶</button>
+      <div class="row">
+        <button class="btn" id="btn-retry">↻ Retry</button>
+        <button class="btn" id="btn-menu">⌂ Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Portrait hint for phones -->
+  <section id="scr-rotate" class="screen dim hidden">
+    <div class="card">
+      <div class="rotate-ico">📱↻</div>
+      <h2>Turn your phone sideways</h2>
+      <p class="note">The big top looks best in landscape.</p>
+      <button class="btn" id="btn-rotate-ok">Play anyway</button>
+    </div>
+  </section>
+
+  <!-- Generic modal -->
+  <div id="modal" class="screen dim hidden" role="dialog" aria-modal="true">
+    <div class="card">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body" class="note"></div>
+      <div id="modal-actions" class="row"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
